@@ -1,6 +1,5 @@
-// ===== Контакты: ЗАМЕНИТЬ на реальные (в index.html они помечены data-placeholder) =====
-const WHATSAPP = '79000000000';
-const PLACEHOLDER = WHATSAPP === '79000000000';
+// ===== Контакты =====
+const TELEGRAM = 'https://t.me/+79955008881';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -252,13 +251,18 @@ $$('[data-order]').forEach(form => {
       msg.textContent = d.length ? 'В номере не хватает цифр: нужно 10–11.' : 'Оставьте телефон, без него не смогу перезвонить.';
       phone.focus(); return;
     }
-    if (PLACEHOLDER) { msg.textContent = 'Контакты на сайте ещё не настроены, заявка не отправлена. Укажите реальный номер в app.js и index.html.'; return; }
     const name = form.elements.name ? form.elements.name.value.trim() : '';
     const need = form.elements.need ? form.elements.need.value : 'Перезвонить';
     const text = ['Здравствуйте, Алексей! Заявка с сайта.', name && `Имя: ${name}`, `Телефон: ${phone.value.trim()}`, `Нужно: ${need}`].filter(Boolean).join('\n');
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-    msg.classList.add('is-ok');
-    msg.textContent = 'Открыл WhatsApp с текстом заявки — нажмите «Отправить».';
+    const copy = navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject();
+    window.open(TELEGRAM, '_blank', 'noopener');
+    const done = copied => {
+      msg.classList.add('is-ok');
+      msg.textContent = copied
+        ? 'Текст заявки скопирован. В открывшемся Telegram вставьте его и отправьте. Или позвоните: +7 995 500-88-81.'
+        : 'Открыл Telegram — напишите, что нужно. Или позвоните: +7 995 500-88-81.';
+    };
+    copy.then(() => done(true), () => done(false));
   });
 });
 
